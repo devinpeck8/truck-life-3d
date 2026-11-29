@@ -6,6 +6,7 @@ on:
     branches: [main]
     paths:
       - "project.godot"
+      - "icon.svg"
       - "scenes/**"
       - "scripts/**"
       - "export_presets.cfg"
