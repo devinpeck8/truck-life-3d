@@ -151,15 +151,48 @@ func make_ui():
 	status_label.position = Vector2(20,130)
 	status_label.add_theme_font_size_override("font_size",19)
 	ui.add_child(status_label)
-	button(ui,"DRIVE",Vector2(-190,-85),Vector2(160,64),func(): driving=true; status_label.text="OFF-ROAD CHALLENGE")
-	button(ui,"GARAGE",Vector2(-365,-85),Vector2(150,64),func(): driving=false; speed=0; truck.position=Vector3(0,0,7); status_label.text="GARAGE")
-	button(ui,"LIFT +",Vector2(20,-85),Vector2(130,60),func(): lift=lift%4+1; body_mesh.position.y=1.45+(lift-1)*0.13; for t in tires: t.position.y=0.85+(lift-1)*0.13; status_label.text="SUSPENSION LIFT LEVEL %d" % lift)
-	button(ui,"RIMS",Vector2(160,-85),Vector2(120,60),func(): chrome=!chrome; for child in truck.get_children(): if child is MeshInstance3D and child.mesh is CylinderMesh and child.mesh.top_radius < 0.5: child.material_override=rim_material(); status_label.text="CHROME RIMS" if chrome else "BLACKOUT RIMS")
-	button(ui,"GAS",Vector2(-180,-170),Vector2(135,70),func(): gas=true,func(): gas=false)
-	button(ui,"BRAKE",Vector2(-330,-170),Vector2(135,70),func(): brake=true,func(): brake=false)
-	button(ui,"◀",Vector2(20,-170),Vector2(85,70),func(): left=true,func(): left=false)
-	button(ui,"▶",Vector2(115,-170),Vector2(85,70),func(): right=true,func(): right=false)
+	button(ui,"DRIVE",Vector2(-190,-85),Vector2(160,64),_on_drive)
+	button(ui,"GARAGE",Vector2(-365,-85),Vector2(150,64),_on_garage)
+	button(ui,"LIFT +",Vector2(20,-85),Vector2(130,60),_on_lift)
+	button(ui,"RIMS",Vector2(160,-85),Vector2(120,60),_on_rims)
+	button(ui,"GAS",Vector2(-180,-170),Vector2(135,70),_gas_down,_gas_up)
+	button(ui,"BRAKE",Vector2(-330,-170),Vector2(135,70),_brake_down,_brake_up)
+	button(ui,"◀",Vector2(20,-170),Vector2(85,70),_left_down,_left_up)
+	button(ui,"▶",Vector2(115,-170),Vector2(85,70),_right_down,_right_up)
 	status_label.text = "WELCOME • BUILD YOUR TRUCK"
+
+func _on_drive():
+	driving = true
+	status_label.text = "OFF-ROAD CHALLENGE"
+
+func _on_garage():
+	driving = false
+	speed = 0
+	truck.position = Vector3(0,0,7)
+	status_label.text = "GARAGE"
+
+func _on_lift():
+	lift = lift % 4 + 1
+	body_mesh.position.y = 1.45 + float(lift - 1) * 0.13
+	for tire in tires:
+		tire.position.y = 0.85 + float(lift - 1) * 0.13
+	status_label.text = "SUSPENSION LIFT LEVEL %d" % lift
+
+func _on_rims():
+	chrome = not chrome
+	for child in truck.get_children():
+		if child is MeshInstance3D and child.mesh is CylinderMesh and child.mesh.top_radius < 0.5:
+			child.material_override = rim_material()
+	status_label.text = "CHROME RIMS" if chrome else "BLACKOUT RIMS"
+
+func _gas_down(): gas = true
+func _gas_up(): gas = false
+func _brake_down(): brake = true
+func _brake_up(): brake = false
+func _left_down(): left = true
+func _left_up(): left = false
+func _right_down(): right = true
+func _right_up(): right = false
 
 func button(parent, label, offset, size, down: Callable, up: Callable = Callable()):
 	var b = Button.new()
