@@ -13,7 +13,7 @@ on:
 
 jobs:
   ios-export:
-    runs-on: macos-14
+    runs-on: macos-latest
     steps:
       - name: Check out project
         uses: actions/checkout@v4
@@ -32,11 +32,24 @@ jobs:
         run: |
           mkdir -p build/ios
           godot --headless --path . --export-debug "iOS" build/ios/TruckLife3D.xcodeproj
+          test -d build/ios/TruckLife3D.xcodeproj
 
-      - name: Upload iOS Xcode project
+      - name: Build unsigned iOS app
+        run: |
+          xcodebuild -list -project build/ios/TruckLife3D.xcodeproj
+          SCHEME=$(xcodebuild -list -json -project build/ios/TruckLife3D.xcodeproj | python3 -c 'import json,sys; d=json.load(sys.stdin); print(d["project"]["schemes"][0])')
+          xcodebuild -project build/ios/TruckLife3D.xcodeproj -scheme "$SCHEME" -configuration Release -sdk iphoneos -derivedDataPath build/derived CODE_SIGNING_ALLOWED=NO build
+          APP_PATH=$(find build/derived/Build/Products/Release-iphoneos -maxdepth 1 -name '*.app' -print -quit)
+          test -n "$APP_PATH"
+          mkdir -p build/package/Payload
+          cp -R "$APP_PATH" build/package/Payload/
+          cd build/package
+          zip -r ../../TruckLife3D-unsigned.ipa Payload
+
+      - name: Upload unsigned IPA
         uses: actions/upload-artifact@v4
         with:
-          name: Truck-Life-3D-iOS-Xcode-Project
-          path: build/ios/
+          name: Truck-Life-3D-unsigned-IPA
+          path: TruckLife3D-unsigned.ipa
           if-no-files-found: error
           retention-days: 14
