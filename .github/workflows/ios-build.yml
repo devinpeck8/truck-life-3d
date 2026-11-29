@@ -11,6 +11,9 @@ on:
       - "export_presets.cfg"
       - ".github/workflows/ios-build.yml"
 
+permissions:
+  contents: write
+
 jobs:
   ios-export:
     runs-on: macos-latest
@@ -53,3 +56,12 @@ jobs:
           path: TruckLife3D-unsigned.ipa
           if-no-files-found: error
           retention-days: 14
+
+      - name: Publish IPA to GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v0.1.0
+          name: Truck Life 3D v0.1.0
+          body: Initial unsigned iOS build. Sign with AltStore or another sideloading tool before installing.
+          prerelease: true
+          files: TruckLife3D-unsigned.ipa
